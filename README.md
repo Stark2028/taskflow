@@ -190,6 +190,18 @@ npm run dev
 
 Open <http://localhost:5173>. With demo data loaded you can sign in as `demo@taskflow.dev` / `DemoPass123` (local development only).
 
+## Deploy a personal demo on Vercel and Neon
+
+Use Vercel Hobby for two projects from this repository. Neon Free provides a separate PostgreSQL database for the demo.
+
+1. Create a Neon Free project in Singapore to match the API's Vercel region. In a local shell with the backend virtual environment active, set `DATABASE_URL` to Neon's direct connection string and run `alembic upgrade head` from `backend/`. Clear the shell variable when the migration finishes.
+2. Create a Vercel project with `backend` as its root directory and FastAPI as its framework. Set `DATABASE_URL` to Neon's pooled connection string and set `JWT_SECRET_KEY` to a new secret generated with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Set both variables for Production. After deploying, visit `/api/health` on the API domain and check that `database` reports `connected`.
+3. Create a second project with `frontend` as its root directory and Vite as its framework. Set the Production variable `VITE_API_URL` to the API project's base HTTPS URL. The browser client adds `/api` to its requests. Deploy the frontend.
+4. In the backend project, set the Production variable `CORS_ORIGINS` to the frontend's exact origin as a JSON list, for example `["https://taskflow-demo.vercel.app"]`. Redeploy the backend to apply the change.
+5. Open the frontend, register a user, sign in, and create a task. Refresh a task detail URL to verify that Vercel serves the React Router route and that the task persists.
+
+[Vercel monorepo setup](https://vercel.com/docs/monorepos) · [Neon connection strings](https://neon.com/docs/connect/connect-from-any-app)
+
 ## Running tests
 
 ```bash
