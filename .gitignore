@@ -11,6 +11,7 @@ htmlcov/
 .env
 .env.*
 !.env.example
+.vercel/
 
 # Node / frontend build output
 node_modules/
